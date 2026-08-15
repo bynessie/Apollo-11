@@ -25,3 +25,29 @@ sudo usermod -aG dialout $USER
 
 sudo reboot 
 Se apaga el monitor, no se espanten 
+
+groups
+er adm tty uucp dialout cdrom sudo audio dip video plugdev i2c lpadmin gdm lightdm nopasswdlogin sambashare weston-launch gpio jtop
+
+Do not use the following command as a permanent solution:
+sudo chmod 777 /dev/ttyUSB0
+
+python3 --version
+Python 3.8.10
+
+python3 -m pip --version
+pip 20.0.2 from /usr/lib/python3/dist-packages/pip (python 3.8)
+
+python3 -m pip install --user --upgrade pymycobot
+
+sudo apt update
+sudo apt install python3-pip
+
+python3 -c "from pymycobot import MechArm270;
+print('pymycobot was imported successfully')"
+Expected output:
+pymycobot was imported successfully
+The official API uses the MechArm270 class to control the M5 version of the
+mechArm 270 at 115200 baud.
+
+python3 -c "import pymycobot; print(pymycobot.__file__)"
