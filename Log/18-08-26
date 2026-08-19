@@ -1,0 +1,9 @@
+En la sesión de hoy trabajamos en abrir la cámara.
+Se creó un documento que esta en el desktop camara.py
+Descargamos la libreria con el código que mandó Claudio.
+Después editamos el código para abrir la cámara, le agregamos un while para que captura frame a frame, ya que el código del profe ejecutaba y abria la cámara super rápido y no mostraba nada por ello. 
+Por eso pusimos el bucle while.
+También calibramos la cámara con la matriz.
+Ya detecta los arucos código 1.4.
+Nos trabamos con la parte de como van a estar puestos los arucos en la competencia, ya que si van a estar en los objetos y a 20 cm va estar complejo.
+Pendientes próxima sesión: Imprimir arucos, calibración cámara.
