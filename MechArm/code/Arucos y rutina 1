@@ -39,9 +39,7 @@ def rutina_agarrar(mc):
 
     Parámetros:
         mc (MechArm270): instancia conectada al brazo robótico.
-    """
-    print("--- Ejecutando RUTINA DE AGARRE (ArUco 0) ---")
-
+    
     # Posición de reposo/home
     mc.send_angles([-23.55, 0, -5.62, 0, 0, -1.84], 20)
     time.sleep(2)
@@ -68,8 +66,7 @@ def rutina_agarrar(mc):
     # Regresa a posición de reposo/home
     mc.send_angles([-23.55, 0, -5.62, 0, 0, -1.84], 20)
 
-    print("Rutina de agarre finalizada.")
-
+    
 
 def rutina_soltar(mc):
     """
@@ -85,9 +82,7 @@ def rutina_soltar(mc):
 
     Parámetros:
         mc (MechArm270): instancia conectada al brazo robótico.
-    """
-    print("--- Ejecutando RUTINA DE SOLTAR (ArUco 1) ---")
-
+    
     # Posición de reposo/home
     mc.send_angles([-23.55, 0, -5.62, 0, 0, -1.84], 20)
     time.sleep(2)
