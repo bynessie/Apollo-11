@@ -2,7 +2,7 @@ from pymycobot import MechArm270
 import time
 
 
-mc = MechArm270('null',115200)
+mc = MechArm270('/dev/ttyACM0',115200)
 mc.send_angles([(-23.55),0,(-5.62),0,0,(-1.84)],20)
 time.sleep(2)
 mc.send_angles([(-23.55),110,(-40),0,0,0],20)
