@@ -1,0 +1,95 @@
+import cv2
+import cv2.aruco as aruco
+import numpy as np
+from pymycobot import MechArm270
+import time
+
+# 1. FUNCIONES DE RUTINAS DEL BRAZO
+def rutina_agarrar(mc):
+    print("--- Ejecutando RUTINA DE AGARRE (ArUco 0) ---")
+    mc.send_angles([-23.55, 0, -5.62, 0, 0, -1.84], 20)
+    time.sleep(2)
+    mc.send_angles([-23.55, 110, -40, 0, 0, 0], 20)
+    time.sleep(2)
+    mc.set_gripper_state(0, 20, 1)
+    mc.send_angles([-23.54, 118, -15, -0.17, -32.04, 0], 20)
+    time.sleep(5)
+    mc.set_gripper_state(1, 20, 1)
+    time.sleep(2)
+    mc.send_angles([-23.55, 110, -40, 0, 0, 0], 20)
+    time.sleep(2)
+    mc.send_angles([-23.55, 0, -5.62, 0, 0, -1.84], 20)
+    print("Rutina de agarre finalizada.")
+
+def rutina_soltar(mc):
+    print("--- Ejecutando RUTINA DE SOLTAR (ArUco 1) ---")
+    mc.send_angles([-23.55, 0, -5.62, 0, 0, -1.84], 20)
+    time.sleep(2)
+    mc.send_angles([-23.55, 110, -40, 0, 0, 0], 20)
+    time.sleep(2)
+    mc.send_angles([-23.54, 118, -15, -0.17, -32.04, 0], 20)
+    time.sleep(5)
+    mc.set_gripper_state(0, 20, 1)
+    time.sleep(2)
+    mc.send_angles([-23.55, 110, -40, 0, 0, 0], 20)
+    time.sleep(2)
+    mc.send_angles([-23.55, 0, -5.62, 0, 0, -1.84], 20)
+    print("Rutina de soltar finalizada.")
+
+# 2. CONFIGURACIÓN DE LA CÁMARA
+
+def gstreamer_pipeline(sensor_id=0, capture_width=3264, capture_height=2464, display_width=960, display_height=540, framerate=21, flip_method=0):
+    return (
+        "nvarguscamerasrc sensor-id=%d ! video/x-raw(memory:NVMM), width=(int)%d, height=(int)%d, framerate=(fraction)%d/1 ! "
+        "nvvidconv flip-method=%d ! video/x-raw, width=(int)%d, height=(int)%d, format=(string)BGRx ! "
+        "videoconvert ! video/x-raw, format=(string)BGR ! appsink drop=True max-buffers=1 emit-signals=True"
+        % (sensor_id, capture_width, capture_height, framerate, flip_method, display_width, display_height)
+    )
+
+print("Iniciando cámara...")
+cam = cv2.VideoCapture(gstreamer_pipeline(flip_method=2), cv2.CAP_GSTREAMER)
+
+aruco_dict = cv2.aruco.getPredefinedDictionary(aruco.DICT_6X6_250)
+parameters = cv2.aruco.DetectorParameters()
+
+# 3. CONFIGURACIÓN DEL BRAZO MECHARM
+print("Conectando con MechArm270...")
+mc = MechArm270('/dev/ttyACM0', 115200)
+
+# Bandera para evitar que la rutina se ejecute repetidamente mientras el ArUco esté visible
+rutina_ejecutada = False 
+
+# 4. BUCLE PRINCIPAL
+while True:
+    ret, frame = cam.read()
+    if not ret: 
+        break
+        
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+    corners, ids, _ = aruco.detectMarkers(gray, aruco_dict, parameters=parameters)
+
+    if ids is not None:
+        frame = aruco.drawDetectedMarkers(frame, corners, ids)
+        
+        if not rutina_ejecutada:
+            # Comprobamos si el ID 0 o el ID 1 están en la lista de marcadores detectados
+            ids_aplanados = ids.flatten()
+            
+            if 0 in ids_aplanados:
+                rutina_agarrar(mc)
+                rutina_ejecutada = True
+                
+            elif 1 in ids_aplanados:
+                rutina_soltar(mc)
+                rutina_ejecutada = True
+                
+    else:
+        # Si no hay ningún marcador en pantalla, reseteamos la bandera.
+        rutina_ejecutada = False
+
+    cv2.imshow("CSI Camera", frame)
+    if cv2.waitKey(1) == 27:
+        break
+
+cam.release()
+cv2.destroyAllWindows()
