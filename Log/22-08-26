@@ -1,0 +1,57 @@
+22-08-26
+import numpy as np
+import cv2
+import glob
+
+# ---- AJUSTA ESTE VALOR al que sí detectó esquinas ----
+CHECKERBOARD = (10, 7)     # <-- cambia esto si otro valor fue el que funcionó
+square_size = 22.0         # mm
+
+objp = np.zeros((CHECKERBOARD[0]*CHECKERBOARD[1], 3), np.float32)
+objp[:, :2] = np.mgrid[0:CHECKERBOARD[0], 0:CHECKERBOARD[1]].T.reshape(-1, 2)
+objp *= square_size
+
+objpoints = []
+imgpoints = []
+
+images = glob.glob('calib_images/*.jpg')
+print(f"Imágenes encontradas: {len(images)}")
+
+criteria = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 30, 0.001)
+
+for fname in images:
+    img = cv2.imread(fname)
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    ret, corners = cv2.findChessboardCorners(gray, CHECKERBOARD, None)
+
+    if ret:
+        objpoints.append(objp)
+        corners2 = cv2.cornerSubPix(gray, corners, (11, 11), (-1, -1), criteria)
+        imgpoints.append(corners2)
+        print(f"✓ {fname} — esquinas detectadas")
+    else:
+        print(f"✗ {fname} — NO se detectaron esquinas")
+
+print(f"\nImágenes válidas: {len(objpoints)} de {len(images)}")
+
+# ---- VERIFICACIÓN DE SEGURIDAD ----
+if len(objpoints) == 0:
+    print("\n❌ ERROR: ninguna imagen fue válida. No se puede calibrar.")
+    print("Revisa que CHECKERBOARD tenga el valor correcto arriba.")
+    exit()
+
+ret, camera_matrix, dist_coeffs, rvecs, tvecs = cv2.calibrateCamera(
+    objpoints, imgpoints, gray.shape[::-1], None, None
+)
+
+print("\n===== RESULTADOS =====")
+print("\ncamera_matrix =")
+print(repr(camera_matrix))
+print("\ndist_coeffs =")
+print(repr(dist_coeffs))
+print("\nerror de reproyección:", ret)
+
+
+Fotos.py (código para sacar las fotos y hacer pruebas con el chessboard)
+
+Hubo un problema con los valores de calibración, nos dan más error.
