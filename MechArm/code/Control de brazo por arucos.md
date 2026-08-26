@@ -2,9 +2,6 @@
 
 Sistema de visión artificial que controla un brazo robótico **MechArm270** (Elephant Robotics) usando marcadores **ArUco** detectados con una cámara CSI (Jetson Nano/Xavier + GStreamer). El brazo alterna entre dos rutinas —**tomar** y **dejar**— según el marcador que detecte y su posición respecto a la cámara.
 
-![Python](https://img.shields.io/badge/Python-3.8%2B-blue)
-![OpenCV](https://img.shields.io/badge/OpenCV-ArUco-green)
-![Platform](https://img.shields.io/badge/Platform-Jetson%20CSI-brightgreen)
 
 ---
 
@@ -159,6 +156,3 @@ Antes de ejecutar en un entorno nuevo, revisa:
 - [ ] Externalizar ángulos/tiempos a un archivo de configuración (YAML/JSON)
 - [ ] Suavizado temporal (promedio de varios frames) para evitar falsos disparos por detecciones inestables
 
-## Licencia
-
-Especifica aquí la licencia del proyecto (por ejemplo, MIT).
