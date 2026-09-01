@@ -1,0 +1,43 @@
+Documentación: Procedimiento de mapeo con SLAM (myAGV)
+
+Procedimiento para generar un mapa del entorno usando SLAM (gmapping) con el robot myAGV, controlado manualmente por teclado.
+
+Requisitos previos
+ROS2 instalado y correctamente configurado (source del workspace).
+Paquetes myagv_odometry, slam_gmapping, teleop_twist_keyboard y nav2_map_server instalados.
+Robot myAGV conectado y encendido.
+Pasos
+
+1. Iniciar la odometría del robot
+
+bash
+$ros2 launch myagv_odometry myagv_active.launch.py
+
+Activa el nodo de odometría del myAGV, necesario para que el robot publique su posición estimada (/odom).
+
+2. Iniciar el nodo de SLAM
+
+bash
+$ros2 launch slam_gmapping slam_gmapping.launch.py
+
+Lanza el algoritmo gmapping, que construye el mapa del entorno en tiempo real combinando datos de odometría y del sensor láser/lidar.
+
+3. Controlar el robot manualmente para explorar el entorno
+
+bash
+$ros2 run teleop_twist_keyboard teleop_twist_keyboard
+
+Permite mover el robot con el teclado para recorrer el espacio y que el SLAM construya el mapa a medida que se explora.
+
+4. Guardar el mapa generado
+
+bash
+$ros2 run nav2_map_server map_saver_cli -f ~/map
+
+Guarda el mapa resultante en dos archivos: map.yaml (metadatos) y map.pgm (imagen del mapa), en la carpeta home del usuario.
+el mapa se guarda en ER o la pagina principal de los archivos, es importante que el mapa que bayan a usar se llame map.pgm,
+map.yml, si quieren tener varios mapas pueden guardarlos en con distintos nombre solo a la hora de quere correr el mapa, es
+necesario que este se llame map esto con el fin de cambiar codigos de archivos.launch 
+
+la carpeta en la que se tiene que guardar el mapa a usar para la navegación auntonoma, se encuentra en est ruta 
+myagv_ros2 ---> install----> navigation2 ----->share ------> map
